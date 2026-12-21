@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador DANFSe — Portal RTC</title>
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">RTC</span>
+        <span>Portal Reforma Tributária</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="../index.html">Início</a>
+        <a href="./danfse.html" class="active">Gerador DANFSe</a>
+        <a href="./regime-regular.html">Regime Regular</a>
+        <a href="./simples-nacional.html">Simples Nacional</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-tag">Aplicação 1 • Go HTTP Service</span>
+      <h1>Gerador DANFSe</h1>
+      <p>
+        Serviço HTTP em Go para gerar o DANFSe em PDF a partir do XML de uma NFS-e.
+        Pasta do projeto: <code>calculadora-rtc-gerador-danfse-main</code>.
+      </p>
+      <div class="inline-row" style="margin-top: 1.25rem;">
+        <a class="btn btn-primary" data-external-link="danfse" href="http://localhost:8081/api/swagger-ui/index.html" target="_blank" rel="noopener noreferrer">
+          Abrir Swagger UI
+        </a>
+        <a class="btn btn-secondary" href="../index.html">Voltar à Página Inicial</a>
+        <span class="status-pill" id="status-danfse">Verificando...</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Endpoints Principais</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Método e Rota</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>POST /api/danfse</code></td>
+              <td>Recebe o XML da NFS-e (<code>application/xml</code>) e retorna o PDF gerado. Parâmetros opcionais: <code>stc</code> (<code>0</code> válida, <code>1</code> substituída, <code>2</code> cancelada) e <code>canhoto</code> (<code>true</code>/<code>false</code>).</td>
+            </tr>
+            <tr>
+              <td><code>GET /health/live</code></td>
+              <td>Liveness probe (<code>200</code> enquanto o processo estiver ativo).</td>
+            </tr>
+            <tr>
+              <td><code>GET /health/ready</code></td>
+              <td>Readiness probe (<code>200</code> quando pronto; <code>503</code> em shutdown).</td>
+            </tr>
+            <tr>
+              <td><code>GET /api/swagger-ui/index.html</code></td>
+              <td>Documentação interativa Swagger.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Como Executar Localmente</h2>
+      <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
+        Entre na pasta do serviço Go e inicie na porta <code>8081</code> (para não conflitar com o Regime Regular na <code>8080</code>):
+      </p>
+      <pre>cd calculadora-rtc-gerador-danfse-main/calculadora-rtc-gerador-danfse-main
+SERVER_PORT=8081 go run ./cmd/danfse</pre>
+      <p style="color: var(--text-muted);">No PowerShell (Windows):</p>
+      <pre>$env:SERVER_PORT="8081"; go run ./cmd/danfse</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Portal RTC — Gerador DANFSe
+  </footer>
+
+  <script src="../app.js"></script>
+</body>
+</html>

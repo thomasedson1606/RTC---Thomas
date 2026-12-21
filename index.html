@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal RTC — Reforma Tributária do Consumo</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-badge">RTC</span>
+        <span>Portal Reforma Tributária</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="./index.html" class="active">Início</a>
+        <a href="./apps/danfse.html">Gerador DANFSe</a>
+        <a href="./apps/regime-regular.html">Regime Regular</a>
+        <a href="./apps/simples-nacional.html">Simples Nacional</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-tag">LC 214/2025 • Ecossistema RTC</span>
+      <h1>Central de Aplicações da Reforma Tributária</h1>
+      <p>
+        Acesse de forma unificada as três aplicações do ecossistema RTC: geração de DANFSe em PDF,
+        Calculadora de Tributos do Regime Regular e Calculadora do Simples Nacional.
+      </p>
+    </section>
+
+    <section class="apps-grid" aria-label="Aplicações disponíveis">
+      <!-- Aplicação 1: Gerador DANFSe -->
+      <article class="app-card" data-app="danfse">
+        <div>
+          <div class="card-header">
+            <span class="app-tech">Go • HTTP API</span>
+            <span class="status-pill" id="status-danfse">Verificando...</span>
+          </div>
+          <h2>1. Gerador DANFSe</h2>
+          <p>
+            Serviço HTTP para gerar o DANFSe em PDF a partir do XML de uma NFS-e, com suporte a
+            situação da nota e exibição opcional do canhoto.
+          </p>
+          <ul class="meta-list">
+            <li><strong>Pasta:</strong> <code>calculadora-rtc-gerador-danfse-main</code></li>
+            <li><strong>Endpoint:</strong> <code>POST /api/danfse</code></li>
+            <li><strong>Porta padrão:</strong> <code>8081</code> (configurável via <code>SERVER_PORT</code>)</li>
+          </ul>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="./apps/danfse.html">
+            Acessar Gerador DANFSe
+          </a>
+          <a class="btn btn-secondary" data-external-link="danfse" href="http://localhost:8081/api/swagger-ui/index.html" target="_blank" rel="noopener noreferrer">
+            Abrir Swagger / API Local
+          </a>
+        </div>
+      </article>
+
+      <!-- Aplicação 2: Regime Regular -->
+      <article class="app-card" data-app="regime-regular">
+        <div>
+          <div class="card-header">
+            <span class="app-tech">Java • Spring Boot</span>
+            <span class="status-pill" id="status-regime-regular">Verificando...</span>
+          </div>
+          <h2>2. Calculadora Regime Regular</h2>
+          <p>
+            API REST para cálculo de CBS, IBS e Imposto Seletivo no regime geral, consulta às tabelas
+            oficiais e geração/validação de grupos XML de documentos fiscais.
+          </p>
+          <ul class="meta-list">
+            <li><strong>Pasta:</strong> <code>calculadora-rtc-regime-regular-main</code></li>
+            <li><strong>Base URL:</strong> <code>/api/calculadora</code></li>
+            <li><strong>Porta padrão:</strong> <code>8080</code></li>
+          </ul>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="./apps/regime-regular.html">
+            Acessar Regime Regular
+          </a>
+          <a class="btn btn-secondary" data-external-link="regime-regular" href="http://localhost:8080/api/swagger-ui.html" target="_blank" rel="noopener noreferrer">
+            Abrir Swagger / API Local
+          </a>
+        </div>
+      </article>
+
+      <!-- Aplicação 3: Simples Nacional -->
+      <article class="app-card" data-app="simples-nacional">
+        <div>
+          <div class="card-header">
+            <span class="app-tech">Java • Spring Boot</span>
+            <span class="status-pill" id="status-simples-nacional">Verificando...</span>
+          </div>
+          <h2>3. Calculadora Simples Nacional</h2>
+          <p>
+            API REST para cálculo de CBS e IBS nas operações do Simples Nacional, com observabilidade
+            por item e consulta de atividades vigentes.
+          </p>
+          <ul class="meta-list">
+            <li><strong>Pasta:</strong> <code>calculadora-rtc-simples-nacional-main</code></li>
+            <li><strong>Base URL:</strong> <code>/api</code></li>
+            <li><strong>Porta padrão:</strong> <code>8082</code></li>
+          </ul>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="./apps/simples-nacional.html">
+            Acessar Simples Nacional
+          </a>
+          <a class="btn btn-secondary" data-external-link="simples-nacional" href="http://localhost:8082/api/swagger-ui.html" target="_blank" rel="noopener noreferrer">
+            Abrir Swagger / API Local
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Configuração Rápida de URLs Locais</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Caso execute algum dos serviços em outra porta ou servidor, ajuste os endereços abaixo (salvos no navegador).
+      </p>
+      <div class="apps-grid" style="margin-bottom: 1rem;">
+        <div class="field">
+          <label for="url-danfse">URL Base — Gerador DANFSe</label>
+          <input id="url-danfse" type="url" value="http://localhost:8081" />
+        </div>
+        <div class="field">
+          <label for="url-regime-regular">URL Base — Regime Regular</label>
+          <input id="url-regime-regular" type="url" value="http://localhost:8080" />
+        </div>
+        <div class="field">
+          <label for="url-simples-nacional">URL Base — Simples Nacional</label>
+          <input id="url-simples-nacional" type="url" value="http://localhost:8082" />
+        </div>
+      </div>
+      <div class="inline-row">
+        <button class="btn btn-primary" id="save-urls-btn" type="button">Salvar URLs e Verificar Status</button>
+        <button class="btn btn-secondary" id="reset-urls-btn" type="button">Restaurar Padrões</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Portal RTC — Reforma Tributária do Consumo (LC 214/2025)
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

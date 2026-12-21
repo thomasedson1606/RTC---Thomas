@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Simples Nacional — Portal RTC</title>
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">RTC</span>
+        <span>Portal Reforma Tributária</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="../index.html">Início</a>
+        <a href="./danfse.html">Gerador DANFSe</a>
+        <a href="./regime-regular.html">Regime Regular</a>
+        <a href="./simples-nacional.html" class="active">Simples Nacional</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-tag">Aplicação 3 • Java / Spring Boot 4.1.2</span>
+      <h1>Calculadora RTC — Simples Nacional</h1>
+      <p>
+        API REST para cálculo da CBS e do IBS (LC 214/2025) nas operações do regime do Simples Nacional,
+        com consulta de atividades vigentes e observabilidade por item.
+      </p>
+      <div class="inline-row" style="margin-top: 1.25rem;">
+        <a class="btn btn-primary" data-external-link="simples-nacional" href="http://localhost:8082/api/swagger-ui.html" target="_blank" rel="noopener noreferrer">
+          Abrir Swagger UI
+        </a>
+        <a class="btn btn-secondary" href="../index.html">Voltar à Página Inicial</a>
+        <span class="status-pill" id="status-simples-nacional">Verificando...</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Endpoints Principais (Base: <code>/api</code>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Funcionalidade</th>
+              <th>Endpoint</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cálculo do Simples Nacional com observabilidade</td>
+              <td><code>POST /calculadora/observabilidade/simples-nacional</code></td>
+            </tr>
+            <tr>
+              <td>Descrição de código de erro <code>VSN-</code></td>
+              <td><code>GET /calculadora/observabilidade/simples-nacional/erros?codigo=VSN-001</code></td>
+            </tr>
+            <tr>
+              <td>Atividades do Simples Nacional vigentes na data</td>
+              <td><code>GET /calculadora/simples-nacional/atividades?data=AAAA-MM-DD</code></td>
+            </tr>
+            <tr>
+              <td>Consulta de atividade por código</td>
+              <td><code>GET /calculadora/simples-nacional/atividades/{codigo}?data=AAAA-MM-DD</code></td>
+            </tr>
+            <tr>
+              <td>Versão da aplicação e base de dados</td>
+              <td><code>GET /versao</code> • <code>GET /versao/status</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Como Executar Localmente (Perfil Offline)</h2>
+      <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
+        Copie a pasta <code>flyway/</code> do projeto Regime Regular, gere o banco SQLite e execute na porta <code>8082</code>:
+      </p>
+      <pre>cd calculadora-rtc-simples-nacional-main/calculadora-rtc-simples-nacional-main
+mkdir calculadora\db
+mvnw.cmd flyway:migrate -Dflyway.configFiles=flyway\flyway-pro.conf --batch-mode --errors
+mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=offline"</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Portal RTC — Calculadora Simples Nacional
+  </footer>
+
+  <script src="../app.js"></script>
+</body>
+</html>

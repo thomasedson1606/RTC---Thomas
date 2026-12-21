@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Regime Regular — Portal RTC</title>
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">RTC</span>
+        <span>Portal Reforma Tributária</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="../index.html">Início</a>
+        <a href="./danfse.html">Gerador DANFSe</a>
+        <a href="./regime-regular.html" class="active">Regime Regular</a>
+        <a href="./simples-nacional.html">Simples Nacional</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-tag">Aplicação 2 • Java / Spring Boot 4.1.2</span>
+      <h1>Calculadora RTC — Regime Regular</h1>
+      <p>
+        API REST para cálculo da CBS, do IBS e do Imposto Seletivo (LC 214/2025) nas operações do regime geral,
+        consulta às tabelas oficiais e geração/validação de grupos XML dos documentos fiscais.
+      </p>
+      <div class="inline-row" style="margin-top: 1.25rem;">
+        <a class="btn btn-primary" data-external-link="regime-regular" href="http://localhost:8080/api/swagger-ui.html" target="_blank" rel="noopener noreferrer">
+          Abrir Swagger UI
+        </a>
+        <a class="btn btn-secondary" href="../index.html">Voltar à Página Inicial</a>
+        <span class="status-pill" id="status-regime-regular">Verificando...</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Endpoints Principais (Base: <code>/api/calculadora</code>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Funcionalidade</th>
+              <th>Endpoint</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cálculo de tributos (falha no primeiro erro)</td>
+              <td><code>POST /regime-geral</code></td>
+            </tr>
+            <tr>
+              <td>Cálculo com observabilidade (erros por item)</td>
+              <td><code>POST /observabilidade/regime-geral</code></td>
+            </tr>
+            <tr>
+              <td>Descrição de código de erro da observabilidade</td>
+              <td><code>GET /observabilidade/erros?codigo=REG-011</code></td>
+            </tr>
+            <tr>
+              <td>Base de cálculo unificada NF-e / NFC-e / NFS-e</td>
+              <td><code>POST /base-calculo/base-calculo-unificada</code></td>
+            </tr>
+            <tr>
+              <td>Geração e validação de XML contra XSD</td>
+              <td><code>POST /xml/generate?tipo=nfe</code> • <code>POST /xml/validate?tipo=nfe&amp;subtipo=grupo</code></td>
+            </tr>
+            <tr>
+              <td>Dados abertos (CST, cClassTrib, NCM, NBS, Alíquotas)</td>
+              <td><code>GET /dados-abertos/situacoes-tributarias/cbs-ibs</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Como Executar Localmente (Perfil Offline)</h2>
+      <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
+        Gere o banco SQLite com Flyway e execute via Maven Wrapper (requer Java 25):
+      </p>
+      <pre>cd calculadora-rtc-regime-regular-main/calculadora-rtc-regime-regular-main
+mkdir calculadora\db
+mvnw.cmd flyway:migrate -Dflyway.configFiles=flyway\flyway-pro.conf --batch-mode --errors
+mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=offline"</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Portal RTC — Calculadora Regime Regular
+  </footer>
+
+  <script src="../app.js"></script>
+</body>
+</html>
