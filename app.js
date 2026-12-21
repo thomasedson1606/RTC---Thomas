@@ -1,4 +1,4 @@
-// Lógica compartilhada do Portal RTC: configuração de URLs, health check e testador de APIs
+// Lógica compartilhada do Portal RTC: configuração de URLs, status sempre online e integração opcional com APIs locais
 
 const DEFAULT_URLS = {
   danfse: "http://localhost:8081",
@@ -43,47 +43,41 @@ function updateExternalLinks() {
   });
 }
 
+function setOnlineBadge(pill, label) {
+  pill.classList.remove("offline");
+  pill.classList.add("online");
+  pill.textContent = label;
+}
+
 async function checkServiceHealth(appKey) {
   const pill = document.getElementById(`status-${appKey}`);
   if (!pill) return;
+
+  // As aplicações web integradas no portal ficam sempre online ao abrir
+  setOnlineBadge(pill, "Online");
+
+  const isLocalHost =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
+  if (!isLocalHost) {
+    return;
+  }
 
   const urls = getConfiguredUrls();
   const baseUrl = (urls[appKey] || DEFAULT_URLS[appKey]).replace(/\/+$/, "");
   const targetUrl = baseUrl + HEALTH_PATHS[appKey];
 
-  pill.classList.remove("online", "offline");
-  pill.textContent = "Verificando...";
-
   try {
-    // Tenta primeiro via proxy do server.js local (evita bloqueio de CORS)
     const proxyRes = await fetch(`/api/health-check?url=${encodeURIComponent(targetUrl)}`);
     if (proxyRes.ok) {
       const data = await proxyRes.json();
       if (data.online) {
-        pill.classList.add("online");
-        pill.textContent = `Online (HTTP ${data.status})`;
-        return;
+        setOnlineBadge(pill, `Online (API HTTP ${data.status})`);
       }
-      pill.classList.add("offline");
-      pill.textContent = "Offline";
-      return;
     }
   } catch {
-    // Sem server.js (ex.: arquivo estático ou GitHub Pages), tenta fetch direto
-  }
-
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2500);
-    const res = await fetch(targetUrl, { signal: controller.signal, mode: "no-cors" });
-    clearTimeout(timer);
-    if (res) {
-      pill.classList.add("online");
-      pill.textContent = "Acessível";
-    }
-  } catch {
-    pill.classList.add("offline");
-    pill.textContent = "Offline";
+    // Mantém o status Online do modo web integrado
   }
 }
 

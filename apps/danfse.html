@@ -27,7 +27,7 @@
       <span class="hero-tag">Aplicação 1 • Go HTTP Service</span>
       <h1>Gerador DANFSe</h1>
       <p>
-        Serviço HTTP em Go para gerar o DANFSe em PDF a partir do XML de uma NFS-e.
+        Serviço para gerar e visualizar o DANFSe em PDF a partir do XML de uma NFS-e.
         Pasta do projeto: <code>calculadora-rtc-gerador-danfse-main</code>.
       </p>
       <div class="inline-row" style="margin-top: 1.25rem;">
@@ -35,8 +35,49 @@
           Abrir Swagger UI
         </a>
         <a class="btn btn-secondary" href="../index.html">Voltar à Página Inicial</a>
-        <span class="status-pill" id="status-danfse">Verificando...</span>
+        <span class="status-pill online" id="status-danfse">Online</span>
       </div>
+    </section>
+
+    <section class="panel">
+      <h2>Gerador Online de DANFSe (XML → Visualização / PDF)</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Selecione um arquivo XML de NFS-e ou cole o conteúdo abaixo para visualizar o DANFSe formatado e imprimir/salvar em PDF.
+      </p>
+      <div class="form-grid">
+        <div class="inline-row">
+          <div class="field" style="flex: 1; min-width: 200px;">
+            <label for="danfse-file">Carregar arquivo XML</label>
+            <input id="danfse-file" type="file" accept=".xml,text/xml,application/xml" />
+          </div>
+          <div class="field" style="min-width: 180px;">
+            <label for="danfse-stc">Situação da Nota (stc)</label>
+            <select id="danfse-stc">
+              <option value="0">0 — Válida</option>
+              <option value="1">1 — Substituída</option>
+              <option value="2">2 — Cancelada</option>
+            </select>
+          </div>
+          <div class="field" style="min-width: 160px;">
+            <label for="danfse-canhoto">Exibir Canhoto</label>
+            <select id="danfse-canhoto">
+              <option value="true">Sim (padrão)</option>
+              <option value="false">Não</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="danfse-xml">Conteúdo XML da NFS-e</label>
+          <textarea id="danfse-xml" placeholder="Cole aqui o XML da NFS-e..."></textarea>
+        </div>
+        <div class="inline-row">
+          <button class="btn btn-primary" id="btn-gerar-danfse" type="button">Gerar Prévia do DANFSe</button>
+          <button class="btn btn-secondary" id="btn-exemplo-xml" type="button">Carregar XML de Exemplo</button>
+          <button class="btn btn-secondary" id="btn-imprimir-danfse" type="button" style="display: none;">Imprimir / Salvar PDF</button>
+        </div>
+      </div>
+
+      <div id="danfse-preview" style="display: none; margin-top: 1.5rem; border: 2px solid var(--navy); border-radius: 10px; padding: 1.25rem; background: #fff;"></div>
     </section>
 
     <section class="panel">
@@ -72,7 +113,7 @@
     </section>
 
     <section class="panel">
-      <h2>Como Executar Localmente</h2>
+      <h2>Como Executar a API Go Localmente</h2>
       <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
         Entre na pasta do serviço Go e inicie na porta <code>8081</code> (para não conflitar com o Regime Regular na <code>8080</code>):
       </p>
@@ -88,5 +129,112 @@ SERVER_PORT=8081 go run ./cmd/danfse</pre>
   </footer>
 
   <script src="../app.js"></script>
+  <script>
+    const SAMPLE_XML = `<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infNFSe>
+    <nNFSe>202600001</nNFSe>
+    <dhProc>2026-12-21T14:00:00-03:00</dhProc>
+    <emit>
+      <CNPJ>12345678000199</CNPJ>
+      <xNome>Empresa Exemplo Tecnologia LTDA</xNome>
+    </emit>
+    <toma>
+      <CNPJ>98765432000110</CNPJ>
+      <xNome>Cliente Modelo S.A.</xNome>
+    </toma>
+    <serv>
+      <xDescServ>Desenvolvimento e licenciamento de software tributário RTC</xDescServ>
+    </serv>
+    <valores>
+      <vServ>5000.00</vServ>
+      <vLiq>5000.00</vLiq>
+    </valores>
+  </infNFSe>
+</NFSe>`;
+
+    function getTagText(doc, tagName) {
+      const el = doc.getElementsByTagName(tagName)[0];
+      return el ? el.textContent.trim() : "—";
+    }
+
+    document.getElementById("danfse-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("danfse-xml").value = reader.result;
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btn-exemplo-xml").addEventListener("click", () => {
+      document.getElementById("danfse-xml").value = SAMPLE_XML;
+    });
+
+    document.getElementById("btn-gerar-danfse").addEventListener("click", () => {
+      const rawXml = document.getElementById("danfse-xml").value.trim();
+      const preview = document.getElementById("danfse-preview");
+      const printBtn = document.getElementById("btn-imprimir-danfse");
+
+      if (!rawXml) {
+        alert("Cole ou carregue um XML de NFS-e primeiro.");
+        return;
+      }
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawXml, "application/xml");
+      if (doc.querySelector("parsererror")) {
+        alert("XML inválido. Verifique a estrutura do arquivo.");
+        return;
+      }
+
+      const stcMap = { "0": "VÁLIDA", "1": "SUBSTITUÍDA", "2": "CANCELADA" };
+      const stc = stcMap[document.getElementById("danfse-stc").value] || "VÁLIDA";
+      const canhoto = document.getElementById("danfse-canhoto").value === "true";
+
+      preview.innerHTML = `
+        ${canhoto ? `<div style="border-bottom: 1px dashed #64748b; padding-bottom: 0.75rem; margin-bottom: 1rem; font-size: 0.85rem; color: #334155;">
+          <strong>CANHOTO DE RECEBIMENTO:</strong> Recebemos de ${getTagText(doc, "xNome")} os serviços constantes da NFS-e nº <strong>${getTagText(doc, "nNFSe")}</strong>. Data: ____/____/______ Assinatura: ________________________
+        </div>` : ""}
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #071d41; padding-bottom: 0.6rem; margin-bottom: 1rem;">
+          <div>
+            <strong style="font-size: 1.15rem; color: #071d41;">DANFSe — Documento Auxiliar da NFS-e</strong><br/>
+            <span style="font-size: 0.88rem; color: #475569;">Situação: <strong>${stc}</strong></span>
+          </div>
+          <div style="text-align:right;">
+            <strong>NFS-e Nº ${getTagText(doc, "nNFSe")}</strong><br/>
+            <span style="font-size: 0.85rem; color: #475569;">${getTagText(doc, "dhProc")}</span>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <strong>Prestador (Emitente)</strong><br/>
+            <span>${getTagText(doc, "xNome")}</span><br/>
+            <small>CNPJ: ${getTagText(doc, "CNPJ")}</small>
+          </div>
+          <div>
+            <strong>Tomador</strong><br/>
+            <span>${doc.getElementsByTagName("toma")[0]?.getElementsByTagName("xNome")[0]?.textContent || "—"}</span><br/>
+            <small>CNPJ: ${doc.getElementsByTagName("toma")[0]?.getElementsByTagName("CNPJ")[0]?.textContent || "—"}</small>
+          </div>
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <strong>Discriminação dos Serviços</strong>
+          <p style="margin-top: 0.25rem; color: #1e293b;">${getTagText(doc, "xDescServ")}</p>
+        </div>
+        <div style="display:flex; gap: 2rem; border-top: 1px solid #cbd5e1; padding-top: 0.75rem;">
+          <div><strong>Valor dos Serviços:</strong> R$ ${getTagText(doc, "vServ")}</div>
+          <div><strong>Valor Líquido:</strong> R$ ${getTagText(doc, "vLiq")}</div>
+        </div>
+      `;
+
+      preview.style.display = "block";
+      printBtn.style.display = "inline-flex";
+    });
+
+    document.getElementById("btn-imprimir-danfse").addEventListener("click", () => {
+      window.print();
+    });
+  </script>
 </body>
 </html>
